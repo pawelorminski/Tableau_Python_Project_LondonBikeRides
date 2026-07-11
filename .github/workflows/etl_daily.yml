@@ -1,0 +1,26 @@
+name: ETL dzienny (Barometr Globalny)
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  pobierz-dane:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: barometr-globalny
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m etl.pobierz_nbp
+      - run: python -m etl.pobierz_gus
+      - run: python -m etl.pobierz_imf
+      - run: python -m etl.pobierz_eurostat
+      - run: python -m etl.pobierz_danegovpl
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
